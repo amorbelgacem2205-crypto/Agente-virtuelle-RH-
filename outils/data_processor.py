@@ -4,17 +4,16 @@ Traitement des données RH (Suisse) — lecture du CSV employés, statistiques, 
 
 import csv
 from datetime import datetime
-from pathlib import Path
 
-DONNEES_DIR = Path(__file__).parent.parent / "donnees"
-EMPLOYES_CSV = DONNEES_DIR / "employes.csv"
+from . import contexte
 
 
 def _charger_employes() -> list[dict]:
-    """Charge la base employés depuis le CSV."""
-    if not EMPLOYES_CSV.exists():
+    """Charge la base employés depuis le CSV de l'entreprise courante."""
+    fichier = contexte.fichier_employes()
+    if not fichier.exists():
         return []
-    with open(EMPLOYES_CSV, "r", encoding="utf-8") as f:
+    with open(fichier, "r", encoding="utf-8") as f:
         return list(csv.DictReader(f))
 
 

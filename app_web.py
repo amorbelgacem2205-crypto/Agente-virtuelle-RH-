@@ -30,7 +30,7 @@ except (FileNotFoundError, AttributeError, st.errors.StreamlitSecretNotFoundErro
 # 3. Vérification de la clé API
 if not os.getenv("ANTHROPIC_API_KEY"):
     st.error(
-        "⚠️ La clé **ANTHROPIC_API_KEY** n'est pas configurée.\n\n"
+        "La clé **ANTHROPIC_API_KEY** n'est pas configurée.\n\n"
         "**Localement** : crée un fichier `.env` à partir de `.env.example`.\n\n"
         "**Sur Streamlit Cloud** : clique sur les 3 points en haut à droite → "
         "**Settings** → **Secrets** → ajoute :\n\n"
@@ -41,6 +41,8 @@ if not os.getenv("ANTHROPIC_API_KEY"):
     )
     st.stop()
 
+import auth
+from outils import contexte
 from agente_rh import AgenteRH
 
 # ----------------------------------------------------------------------
@@ -48,13 +50,13 @@ from agente_rh import AgenteRH
 # ----------------------------------------------------------------------
 TEXTES = {
     "FR": {
-        "titre": "Léa — Assistante RH virtuelle 🇨🇭",
-        "sous_titre": "Ton assistante RH propulsée par l'IA",
-        "sidebar_titre": "⚙️ Paramètres",
+        "titre": "Léa — Assistante RH virtuelle",
+        "sous_titre": "Votre assistante RH propulsée par l'IA",
+        "sidebar_titre": "Paramètres",
         "langue_label": "Langue",
-        "nouvelle_conv": "🔄 Nouvelle conversation",
-        "outils_label": "🛠 Outils disponibles",
-        "exemples_label": "💡 Exemples de questions",
+        "nouvelle_conv": "Nouvelle conversation",
+        "outils_label": "Outils disponibles",
+        "exemples_label": "Exemples de questions",
         "exemples": [
             "Donne-moi la masse salariale par canton",
             "Combien de vacances reste-t-il à EMP005 ?",
@@ -63,19 +65,19 @@ TEXTES = {
             "Génère une attestation de travail pour EMP003",
             "Qui est EMP010 ?",
         ],
-        "input_placeholder": "Pose ta question à Léa…",
+        "input_placeholder": "Posez votre question à Léa…",
         "thinking": "Léa réfléchit…",
         "tool_used": "Outils utilisés",
-        "footer": "💡 Léa est une assistante. Toute décision RH sensible reste de la responsabilité du DRH humain.",
+        "footer": "Léa est une assistante. Toute décision RH sensible reste de la responsabilité du DRH humain.",
     },
     "DE": {
-        "titre": "Lea — Virtuelle HR-Assistentin 🇨🇭",
-        "sous_titre": "Deine HR-Assistentin mit KI",
-        "sidebar_titre": "⚙️ Einstellungen",
+        "titre": "Lea — Virtuelle HR-Assistentin",
+        "sous_titre": "Ihre HR-Assistentin mit KI",
+        "sidebar_titre": "Einstellungen",
         "langue_label": "Sprache",
-        "nouvelle_conv": "🔄 Neue Unterhaltung",
-        "outils_label": "🛠 Verfügbare Tools",
-        "exemples_label": "💡 Beispielfragen",
+        "nouvelle_conv": "Neue Unterhaltung",
+        "outils_label": "Verfügbare Tools",
+        "exemples_label": "Beispielfragen",
         "exemples": [
             "Zeig mir die Lohnsumme pro Kanton",
             "Wie viele Ferientage hat EMP005 noch?",
@@ -84,10 +86,10 @@ TEXTES = {
             "Erstelle eine Arbeitsbestätigung für EMP003",
             "Wer ist EMP010?",
         ],
-        "input_placeholder": "Stelle Lea eine Frage…",
+        "input_placeholder": "Stellen Sie Lea eine Frage…",
         "thinking": "Lea denkt nach…",
         "tool_used": "Verwendete Tools",
-        "footer": "💡 Lea ist eine Assistentin. Sensible HR-Entscheidungen liegen weiterhin bei der menschlichen HR-Leitung.",
+        "footer": "Lea ist eine Assistentin. Sensible HR-Entscheidungen liegen weiterhin bei der menschlichen HR-Leitung.",
     },
 }
 
@@ -96,7 +98,7 @@ TEXTES = {
 # ----------------------------------------------------------------------
 st.set_page_config(
     page_title="Léa — Assistante RH",
-    page_icon="👩‍💼",
+    page_icon="L",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -128,6 +130,108 @@ if "langue" not in st.session_state:
 
 T = TEXTES[st.session_state.langue]
 
+# ----------------------------------------------------------------------
+# AUTHENTIFICATION — bloque l'accès à Léa tant que l'entreprise n'est pas connectée
+# ----------------------------------------------------------------------
+def _afficher_ecran_auth():
+    """Page de connexion / inscription (s'affiche tant que personne n'est connecté)."""
+    st.title("Bienvenue chez Léa")
+    st.caption(
+        "Votre assistante RH virtuelle. "
+        "Connectez-vous pour accéder à l'espace privé de votre entreprise."
+    )
+
+    onglet_login, onglet_signup = st.tabs(["Connexion", "Créer un compte"])
+
+    # --- Connexion ---------------------------------------------------
+    with onglet_login:
+        with st.form("form_login"):
+            email = st.text_input("Email professionnel", key="login_email")
+            mot_de_passe = st.text_input(
+                "Mot de passe", type="password", key="login_pwd"
+            )
+            soumis = st.form_submit_button("Se connecter", use_container_width=True)
+        if soumis:
+            try:
+                compte = auth.se_connecter(email, mot_de_passe)
+                st.session_state.compte = compte
+                contexte.definir_entreprise(compte["id_entreprise"])
+                st.session_state.langue = compte.get("langue", "FR")
+                st.success(f"Bienvenue {compte['nom_entreprise']}")
+                st.rerun()
+            except auth.ErreurAuth as err:
+                st.error(str(err))
+
+    # --- Inscription -------------------------------------------------
+    with onglet_signup:
+        st.markdown(
+            "Créez le compte de votre entreprise. Vous serez le **Responsable RH** "
+            "et pourrez importer vos données après la création du compte."
+        )
+        with st.form("form_signup"):
+            nom_ent = st.text_input("Nom de l'entreprise", key="su_nom")
+            email_su = st.text_input("Ton email professionnel", key="su_email")
+            pwd1 = st.text_input(
+                "Mot de passe (8 caractères minimum)",
+                type="password",
+                key="su_pwd1",
+            )
+            pwd2 = st.text_input(
+                "Confirme le mot de passe", type="password", key="su_pwd2"
+            )
+            langue_su = st.radio(
+                "Langue de l'interface",
+                options=["FR", "DE"],
+                horizontal=True,
+                key="su_langue",
+            )
+            avec_demo = st.checkbox(
+                "Pré-remplir avec des données de démonstration "
+                "(employés et factures fictifs, modifiables ensuite)",
+                value=True,
+                key="su_demo",
+            )
+            soumis_su = st.form_submit_button(
+                "Créer mon compte", use_container_width=True
+            )
+        if soumis_su:
+            if pwd1 != pwd2:
+                st.error("Les deux mots de passe ne correspondent pas.")
+            else:
+                try:
+                    compte = auth.inscrire(
+                        nom_entreprise=nom_ent,
+                        email=email_su,
+                        mot_de_passe=pwd1,
+                        langue=langue_su,
+                        copier_demo=avec_demo,
+                    )
+                    st.session_state.compte = compte
+                    contexte.definir_entreprise(compte["id_entreprise"])
+                    st.session_state.langue = compte["langue"]
+                    st.success(
+                        f"Compte créé pour {compte['nom_entreprise']}. "
+                        "Vous êtes maintenant connecté."
+                    )
+                    st.rerun()
+                except auth.ErreurAuth as err:
+                    st.error(str(err))
+
+    st.divider()
+    st.caption(
+        "Vos données sont stockées dans un espace isolé propre à votre entreprise. "
+        "Votre mot de passe est chiffré (bcrypt) et n'est jamais accessible en clair."
+    )
+
+
+# Tant que personne n'est connecté → on affiche l'écran d'auth et on s'arrête là
+if "compte" not in st.session_state:
+    _afficher_ecran_auth()
+    st.stop()
+
+# Restaure le contexte d'entreprise dans le process (utile au reload Streamlit)
+contexte.definir_entreprise(st.session_state.compte["id_entreprise"])
+
 if "agente" not in st.session_state:
     st.session_state.agente = AgenteRH(langue=st.session_state.langue)
     st.session_state.messages = []
@@ -136,6 +240,20 @@ if "agente" not in st.session_state:
 # Sidebar
 # ----------------------------------------------------------------------
 with st.sidebar:
+    # Bandeau "compte connecté"
+    compte = st.session_state.compte
+    st.markdown(
+        f"**{compte['nom_entreprise']}**  \n"
+        f"<span style='color:#888;font-size:12px'>{compte['email']}</span>",
+        unsafe_allow_html=True,
+    )
+    if st.button("Se déconnecter", use_container_width=True):
+        contexte.reinitialiser()
+        for cle in ("compte", "agente", "messages"):
+            st.session_state.pop(cle, None)
+        st.rerun()
+    st.divider()
+
     st.markdown(f"### {T['sidebar_titre']}")
 
     nouvelle_langue = st.radio(
@@ -158,17 +276,17 @@ with st.sidebar:
     st.divider()
     st.markdown(f"#### {T['outils_label']}")
     outils_dispo = [
-        ("📊", "Statistiques RH"),
-        ("👤", "Recherche employé"),
-        ("🏖", "Solde vacances"),
-        ("💰", "Simulation salaire suisse"),
-        ("📋", "FAQ politique RH"),
-        ("📄", "Documents RH (attestations)"),
-        ("📧", "Lecture/réponse emails"),
-        ("🎯", "Screening de CV"),
+        "Statistiques RH",
+        "Recherche employé",
+        "Solde vacances",
+        "Simulation salaire suisse",
+        "FAQ politique RH",
+        "Documents RH (attestations)",
+        "Lecture / réponse emails",
+        "Screening de CV",
     ]
-    for emoji, nom in outils_dispo:
-        st.markdown(f"{emoji}  {nom}")
+    for nom in outils_dispo:
+        st.markdown(f"- {nom}")
 
     st.divider()
     st.markdown(f"#### {T['exemples_label']}")
@@ -203,7 +321,7 @@ def _afficher_telechargements(contenu: str):
             }
             mime = mime_map.get(chemin.suffix.lower(), "application/octet-stream")
             st.download_button(
-                label=f"⬇️ Télécharger {chemin.name}",
+                label=f"Télécharger {chemin.name}",
                 data=data,
                 file_name=chemin.name,
                 mime=mime,
@@ -218,13 +336,13 @@ def _nettoyer_message(contenu: str) -> str:
 
 # Affichage de l'historique
 for msg in st.session_state.messages:
-    avatar = "👤" if msg["role"] == "user" else "👩‍💼"
+    avatar = "U" if msg["role"] == "user" else "L"
     with st.chat_message(msg["role"], avatar=avatar):
         st.markdown(_nettoyer_message(msg["content"]))
         _afficher_telechargements(msg["content"])
         if msg.get("outils"):
             badges = " ".join(
-                f'<span class="tool-badge">🛠 {o}</span>' for o in msg["outils"]
+                f'<span class="tool-badge">{o}</span>' for o in msg["outils"]
             )
             st.markdown(
                 f'<div style="margin-top:6px;font-size:11px;color:#888;">'
@@ -245,22 +363,22 @@ if manual:
 if prompt:
     # Affichage immédiat du message utilisateur
     st.session_state.messages.append({"role": "user", "content": prompt})
-    with st.chat_message("user", avatar="👤"):
+    with st.chat_message("user", avatar="U"):
         st.markdown(prompt)
 
     # Réponse de Léa
-    with st.chat_message("assistant", avatar="👩‍💼"):
+    with st.chat_message("assistant", avatar="L"):
         with st.spinner(T["thinking"]):
             try:
                 reponse = st.session_state.agente.chat(prompt, verbose=False)
                 outils = list(st.session_state.agente.dernier_outils_utilises)
             except Exception as e:
-                reponse = f"❌ Erreur : {e}"
+                reponse = f"Erreur : {e}"
                 outils = []
         st.markdown(_nettoyer_message(reponse))
         _afficher_telechargements(reponse)
         if outils:
-            badges = " ".join(f'<span class="tool-badge">🛠 {o}</span>' for o in outils)
+            badges = " ".join(f'<span class="tool-badge">{o}</span>' for o in outils)
             st.markdown(
                 f'<div style="margin-top:6px;font-size:11px;color:#888;">'
                 f'{T["tool_used"]} : {badges}</div>',

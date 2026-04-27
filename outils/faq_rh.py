@@ -4,13 +4,13 @@ Bilingue : charge le fichier FR ou DE selon la variable LANGUE (.env).
 """
 
 import os
-from pathlib import Path
 from anthropic import Anthropic
 
-DONNEES_DIR = Path(__file__).parent.parent / "donnees"
+from . import contexte
 
 _client = None
-_politique_cache: dict[str, str] = {}
+# Cache : { (id_entreprise, langue) -> contenu }
+_politique_cache: dict[tuple[str, str], str] = {}
 
 
 def _get_client() -> Anthropic:
@@ -27,16 +27,18 @@ def _langue_courante() -> str:
 
 
 def _charger_politique() -> str:
-    """Charge la politique RH dans la langue active (FR par défaut)."""
+    """Charge la politique RH de l'entreprise courante dans la langue active."""
     langue = _langue_courante()
-    if langue in _politique_cache:
-        return _politique_cache[langue]
-    fichier = DONNEES_DIR / f"politique_rh_{langue.lower()}.md"
+    eid = contexte.entreprise_courante() or "_demo"
+    cle = (eid, langue)
+    if cle in _politique_cache:
+        return _politique_cache[cle]
+    fichier = contexte.fichier_politique_rh(langue)
     if fichier.exists():
         contenu = fichier.read_text(encoding="utf-8")
     else:
         contenu = ""
-    _politique_cache[langue] = contenu
+    _politique_cache[cle] = contenu
     return contenu
 
 

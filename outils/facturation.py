@@ -10,13 +10,15 @@ from __future__ import annotations
 
 import csv
 from datetime import date, datetime, timedelta
-from pathlib import Path
 
-DONNEES_DIR = Path(__file__).parent.parent / "donnees"
-FACTURES_CSV = DONNEES_DIR / "factures.csv"
-CLIENTS_CSV = DONNEES_DIR / "clients.csv"
-FACTURES_GEN_DIR = Path(__file__).parent.parent / "factures_generees"
-FACTURES_GEN_DIR.mkdir(exist_ok=True)
+from . import contexte
+
+
+def _factures_gen_dir():
+    """Dossier où les PDF/textes de factures sont écrits, par entreprise."""
+    chemin = contexte.dossier_entreprise() / "factures_generees"
+    chemin.mkdir(parents=True, exist_ok=True)
+    return chemin
 
 # Coordonnées de l'entreprise émettrice
 ENTREPRISE = {
@@ -44,16 +46,16 @@ TAUX_TVA = {
 # Helpers
 # ----------------------------------------------------------------------
 def _charger_factures() -> list[dict]:
-    if not FACTURES_CSV.exists():
+    if not contexte.fichier_factures().exists():
         return []
-    with open(FACTURES_CSV, "r", encoding="utf-8") as f:
+    with open(contexte.fichier_factures(), "r", encoding="utf-8") as f:
         return list(csv.DictReader(f))
 
 
 def _charger_clients() -> list[dict]:
-    if not CLIENTS_CSV.exists():
+    if not contexte.fichier_clients().exists():
         return []
-    with open(CLIENTS_CSV, "r", encoding="utf-8") as f:
+    with open(contexte.fichier_clients(), "r", encoding="utf-8") as f:
         return list(csv.DictReader(f))
 
 
@@ -83,7 +85,7 @@ def _ecrire_factures(factures: list[dict]):
         "montant_ht", "taux_tva", "montant_tva", "montant_ttc",
         "description", "statut", "date_paiement",
     ]
-    with open(FACTURES_CSV, "w", encoding="utf-8", newline="") as f:
+    with open(contexte.fichier_factures(), "w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, fieldnames=fieldnames)
         w.writeheader()
         w.writerows(factures)
@@ -97,7 +99,7 @@ def _ecrire_clients(clients: list[dict]):
         "id_client", "nom", "contact", "email", "telephone",
         "adresse", "npa", "ville", "pays", "no_tva",
     ]
-    with open(CLIENTS_CSV, "w", encoding="utf-8", newline="") as f:
+    with open(contexte.fichier_clients(), "w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, fieldnames=fieldnames)
         w.writeheader()
         w.writerows(clients)
@@ -280,7 +282,7 @@ def creer_facture(
 
     # Document texte
     doc = _generer_document_facture(nouvelle, client)
-    chemin = FACTURES_GEN_DIR / f"{numero}.txt"
+    chemin = _factures_gen_dir() / f"{numero}.txt"
     chemin.write_text(doc, encoding="utf-8")
 
     return (

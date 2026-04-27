@@ -6,9 +6,12 @@ from __future__ import annotations
 from datetime import datetime
 from pathlib import Path
 from .data_processor import _charger_employes
+from . import contexte
 
-DOCUMENTS_DIR = Path(__file__).parent.parent / "documents_generes"
-DOCUMENTS_DIR.mkdir(exist_ok=True)
+
+def _documents_dir() -> Path:
+    """Dossier des documents générés, par entreprise."""
+    return contexte.documents_dir()
 
 NOM_ENTREPRISE = "ACME France SAS"
 ADRESSE_ENTREPRISE = "12 rue de l'Innovation, 75008 Paris"
@@ -120,7 +123,7 @@ def generer_document_rh(type_document: str, matricule: str, details: str = "") -
     nom_fichier = (
         f"{type_document}_{emp['matricule']}_{datetime.today().strftime('%Y%m%d')}.txt"
     )
-    chemin = DOCUMENTS_DIR / nom_fichier
+    chemin = _documents_dir() / nom_fichier
     chemin.write_text(contenu, encoding="utf-8")
 
     return (

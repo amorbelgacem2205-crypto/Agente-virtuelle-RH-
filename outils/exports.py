@@ -17,9 +17,14 @@ from pathlib import Path
 
 from .data_processor import _charger_employes
 from .facturation import _trouver_facture, _trouver_client, ENTREPRISE, _fmt as _fmt_chf
+from . import contexte
 
-EXPORTS_DIR = Path(__file__).parent.parent / "exports"
-EXPORTS_DIR.mkdir(exist_ok=True)
+
+def _exports_dir() -> Path:
+    """Dossier des exports (PDF/XLSX/DOCX), par entreprise."""
+    chemin = contexte.dossier_entreprise() / "exports"
+    chemin.mkdir(parents=True, exist_ok=True)
+    return chemin
 
 
 def _marqueur(path: Path) -> str:
@@ -51,7 +56,7 @@ def exporter_facture_pdf(numero: str) -> str:
     if not client:
         return f"Client introuvable pour {numero}"
 
-    pdf_path = EXPORTS_DIR / f"{numero}.pdf"
+    pdf_path = _exports_dir() / f"{numero}.pdf"
     doc = SimpleDocTemplate(
         str(pdf_path), pagesize=A4,
         leftMargin=2 * cm, rightMargin=2 * cm,
@@ -152,7 +157,7 @@ def exporter_attestation_pdf(matricule: str, motif: str = "") -> str:
     if not emp:
         return f"Matricule introuvable : {matricule}"
 
-    pdf_path = EXPORTS_DIR / f"attestation_{matricule}_{date.today().strftime('%Y%m%d')}.pdf"
+    pdf_path = _exports_dir() / f"attestation_{matricule}_{date.today().strftime('%Y%m%d')}.pdf"
     doc = SimpleDocTemplate(str(pdf_path), pagesize=A4,
                             leftMargin=2*cm, rightMargin=2*cm,
                             topMargin=2.5*cm, bottomMargin=2.5*cm)
@@ -224,7 +229,7 @@ def exporter_attestation_docx(matricule: str, motif: str = "") -> str:
     if not emp:
         return f"Matricule introuvable : {matricule}"
 
-    docx_path = EXPORTS_DIR / f"attestation_{matricule}_{date.today().strftime('%Y%m%d')}.docx"
+    docx_path = _exports_dir() / f"attestation_{matricule}_{date.today().strftime('%Y%m%d')}.docx"
     doc = Document()
     s = doc.styles["Normal"]
     s.font.name = "Calibri"
@@ -295,7 +300,7 @@ def exporter_employes_xlsx() -> str:
     if not employes:
         return "Aucun employé à exporter."
 
-    xlsx_path = EXPORTS_DIR / f"employes_{date.today().strftime('%Y%m%d')}.xlsx"
+    xlsx_path = _exports_dir() / f"employes_{date.today().strftime('%Y%m%d')}.xlsx"
     wb = Workbook()
     ws = wb.active
     ws.title = "Employés"
@@ -330,7 +335,7 @@ def exporter_factures_xlsx(statut: str = "tout") -> str:
     except ImportError:
         return "❌ Lance : pip install openpyxl"
 
-    fact_csv = Path(__file__).parent.parent / "donnees" / "factures.csv"
+    fact_csv = contexte.fichier_factures()
     if not fact_csv.exists():
         return "Aucune facture."
     with open(fact_csv, encoding="utf-8") as f:
@@ -341,7 +346,7 @@ def exporter_factures_xlsx(statut: str = "tout") -> str:
     if not factures:
         return f"Aucune facture avec statut '{statut}'."
 
-    xlsx_path = EXPORTS_DIR / f"factures_{statut}_{date.today().strftime('%Y%m%d')}.xlsx"
+    xlsx_path = _exports_dir() / f"factures_{statut}_{date.today().strftime('%Y%m%d')}.xlsx"
     wb = Workbook()
     ws = wb.active
     ws.title = f"Factures ({statut})"

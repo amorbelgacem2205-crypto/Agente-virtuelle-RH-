@@ -175,6 +175,7 @@ a:hover { color: var(--primary-dark); }
 
 /* ===== Pricing ===== */
 .pricing-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+.pricing-grid-3 { grid-template-columns: repeat(3, 1fr); max-width: 1100px; margin: 0 auto; }
 .pricing-card {
   padding: 32px; background: var(--bg);
   border: 1px solid var(--border); border-radius: var(--radius-lg);

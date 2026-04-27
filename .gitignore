@@ -173,9 +173,26 @@ cython_debug/
 # PyPI configuration file
 .pypirc
 
-# Cursor  
-#  Cursor is an AI-powered code editor.`.cursorignore` specifies files/directories to 
+# Cursor
+#  Cursor is an AI-powered code editor.`.cursorignore` specifies files/directories to
 #  exclude from AI features like autocomplete and code analysis. Recommended for sensitive data
 #  refer to https://docs.cursor.com/context/ignore-files
 .cursorignore
 .cursorindexingignore
+
+# === Léa SaaS — fichiers à ne JAMAIS pousser ===
+# Base d'authentification (mots de passe hashés + emails)
+auth.db
+*.db-journal
+
+# Secrets Streamlit (clé API)
+.streamlit/secrets.toml
+
+# Documents/factures générés en runtime
+documents_generes/
+factures_generees/
+exports/
+
+# Espaces de données par entreprise (créés à l'inscription)
+donnees/entreprise_*/
+donnees/*/auth.db

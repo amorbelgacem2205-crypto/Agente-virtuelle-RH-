@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Léa — Agente Virtuelle RH</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+  body {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    color: #2d3748;
+    padding: 40px 20px;
+  }
+  .container { max-width: 1100px; margin: 0 auto; }
+
+  .hero {
+    background: white;
+    border-radius: 24px;
+    padding: 50px 40px;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+    margin-bottom: 30px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -50%; right: -20%;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, #667eea22, transparent);
+    border-radius: 50%;
+  }
+  .avatar {
+    width: 140px; height: 140px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #f093fb, #f5576c);
+    margin: 0 auto 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 60px;
+    box-shadow: 0 15px 40px rgba(245,87,108,0.4);
+    animation: pulse 2.5s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+  h1 {
+    font-size: 48px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
+  }
+  .subtitle { font-size: 20px; color: #718096; margin-bottom: 20px; }
+  .badge {
+    display: inline-block;
+    background: #48bb78;
+    color: white;
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .badge::before { content: '● '; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+  }
+  .card {
+    background: white;
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    transition: transform 0.3s;
+  }
+  .card:hover { transform: translateY(-5px); }
+  .icon {
+    width: 60px; height: 60px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    margin-bottom: 15px;
+  }
+  .icon-1 { background: #fef3c7; }
+  .icon-2 { background: #dbeafe; }
+  .icon-3 { background: #fce7f3; }
+  .icon-4 { background: #d1fae5; }
+  .card h3 { font-size: 18px; margin-bottom: 10px; color: #1a202c; }
+  .card p { color: #4a5568; font-size: 14px; line-height: 1.6; }
+
+  .chat-demo {
+    background: white;
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    margin-bottom: 30px;
+  }
+  .chat-demo h2 {
+    font-size: 24px;
+    margin-bottom: 20px;
+    color: #1a202c;
+  }
+  .message {
+    padding: 14px 18px;
+    border-radius: 16px;
+    margin-bottom: 12px;
+    max-width: 80%;
+    line-height: 1.5;
+    animation: slideIn 0.5s;
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .user-msg {
+    background: #edf2f7;
+    margin-left: auto;
+    border-bottom-right-radius: 4px;
+  }
+  .lea-msg {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    border-bottom-left-radius: 4px;
+  }
+  .lea-msg::before {
+    content: '👩‍💼 Léa';
+    display: block;
+    font-size: 12px;
+    opacity: 0.85;
+    margin-bottom: 4px;
+    font-weight: 600;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 15px;
+    background: white;
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+  }
+  .stat { text-align: center; }
+  .stat-num {
+    font-size: 36px;
+    font-weight: 700;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .stat-label { font-size: 14px; color: #718096; margin-top: 4px; }
+
+  .footer {
+    text-align: center;
+    color: white;
+    margin-top: 30px;
+    font-size: 14px;
+    opacity: 0.9;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="hero">
+    <div class="avatar">👩‍💼</div>
+    <h1>Léa</h1>
+    <p class="subtitle">Votre agente virtuelle RH — disponible 24/7</p>
+    <span class="badge">En ligne</span>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="icon icon-1">📄</div>
+      <h3>Génération de documents</h3>
+      <p>Attestations de travail, certificats de salaire, contrats — tout est généré automatiquement en quelques secondes.</p>
+    </div>
+    <div class="card">
+      <div class="icon icon-2">💼</div>
+      <h3>Screening de CV</h3>
+      <p>Analyse intelligente des candidatures et pré-sélection des profils adaptés au poste.</p>
+    </div>
+    <div class="card">
+      <div class="icon icon-3">💰</div>
+      <h3>Calcul de salaire</h3>
+      <p>Cotisations AVS, AI, LPP, LAA — calculs conformes au droit suisse, instantanément.</p>
+    </div>
+    <div class="card">
+      <div class="icon icon-4">📚</div>
+      <h3>Politique RH</h3>
+      <p>Réponses instantanées sur les vacances, télétravail, formation, congés en FR/DE.</p>
+    </div>
+  </div>
+
+  <div class="chat-demo">
+    <h2>💬 Exemple de conversation</h2>
+    <div class="message user-msg">Bonjour Léa, combien de jours de vacances ai-je droit ?</div>
+    <div class="message lea-msg">Bonjour ! Selon notre politique RH, vous avez droit à <strong>25 jours</strong> si vous avez ≥25 ans, et <strong>30 jours</strong> à partir de 50 ans. Le minimum légal suisse (CO art. 329a) est de 20 jours. 😊</div>
+    <div class="message user-msg">Peux-tu me générer une attestation de travail ?</div>
+    <div class="message lea-msg">Bien sûr ! J'ai besoin de votre numéro d'employé. Le document sera prêt en moins de 30 secondes et envoyé à votre email. ✉️</div>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-num">24/7</div>
+      <div class="stat-label">Disponibilité</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">2</div>
+      <div class="stat-label">Langues (FR/DE)</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">&lt;30s</div>
+      <div class="stat-label">Temps de réponse</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">100%</div>
+      <div class="stat-label">Conforme CO suisse</div>
+    </div>
+  </div>
+
+  <div class="footer">
+    Léa · ACME Suisse SA · Propulsée par l'IA 🤖
+  </div>
+
+</div>
+</body>
+</html>
